@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بطاقة الطالب — IKIPAS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+
+<!-- مكتبة QR Code -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+
+<style>
+  :root{
+    --navy:#161A3A;
+    --navy-soft:#252B5C;
+    --coral:#FF6B3D;
+    --coral-deep:#E8501F;
+    --teal:#07A98A;
+    --paper:#FBF9F4;
+    --card:#FFFFFF;
+    --ink:#181B2E;
+    --ink-soft:#5B5F7A;
+    --line:#E6E2D8;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;scroll-behavior:smooth;background:var(--paper);font-family:'Tajawal',sans-serif;color:var(--ink);line-height:1.3;}
+  .page-wrap{max-width:850px;margin:0 auto;padding:0 0 30px;background:var(--paper);}
+
+  /* Progress Bar */
+  .progress-bar-wrap{
+    position:sticky;top:0;z-index:50;
+    background:var(--navy);
+    padding:10px 30px;
+    display:flex;align-items:center;gap:16px;
+    box-shadow:0 4px 14px rgba(0,0,0,.15);
+  }
+  .progress-bar-wrap .pct{font-family:'Cairo',sans-serif;font-weight:800;color:#fff;font-size:14px;flex:none;min-width:42px;}
+  .progress-track{flex:1;height:8px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;}
+  .progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--coral),var(--teal));transition:width .3s ease;border-radius:999px;}
+  .progress-steps{display:flex;gap:6px;flex:none;}
+  .progress-steps span{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25);display:block;}
+  .progress-steps span.done{background:var(--teal);}
+
+  /* Hero & Header */
+  .hero{background:linear-gradient(135deg,var(--navy) 0%,#1E2456 55%,var(--navy-soft) 100%);color:#fff;padding:20px 25px 45px;position:relative;overflow:hidden;}
+  .hero-inner{position:relative;z-index:2;}
+  .brand-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .brand{font-family:'Cairo',sans-serif;font-weight:900;font-size:22px;}
+  .brand span{color:var(--coral);}
+  .form-pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:999px;font-size:11px;color:#EAEAF4;}
+  .hero h1{font-family:'Cairo',sans-serif;font-weight:800;font-size:26px;margin:0 0 4px;}
+  .hero p.tagline{font-family:'Cairo',sans-serif;font-weight:700;font-size:13px;color:#FFD9C7;margin:0;}
+
+  /* Card */
+  .id-card{background:var(--card);border-radius:12px;margin:-25px 20px 15px;padding:10px 16px;box-shadow:0 8px 20px rgba(22,26,58,.1);position:relative;z-index:3;display:flex;align-items:center;gap:12px;border:1px solid var(--line);}
+  .id-card .badge{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--coral),var(--coral-deep));display:flex;align-items:center;justify-content:center;font-family:'Cairo',sans-serif;font-weight:800;color:#fff;font-size:14px;flex:none;}
+  .id-card .txt strong{display:block;font-family:'Cairo',sans-serif;font-weight:700;font-size:12.5px;color:var(--ink);}
+  .id-card .txt span{font-size:11px;color:var(--ink-soft);}
+
+  /* Sections */
+  .section{margin:0 20px 12px;background:var(--card);border-radius:10px;border:1px solid var(--line);overflow:hidden;break-inside:avoid;}
+  .section-head{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#161A3A08;border-bottom:1px solid var(--line);}
+  .letter{width:26px;height:26px;border-radius:6px;background:var(--navy);color:#fff;font-family:'Cairo',sans-serif;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none;}
+  .section:nth-of-type(odd) .letter{background:var(--coral-deep);}
+  .section-head h2{font-family:'Cairo',sans-serif;font-weight:700;font-size:14px;margin:0;color:var(--ink);flex:1;}
+  .section-body{padding:12px 14px;}
+
+  /* Grids & Fields */
+  .field-grid{display:grid;grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));gap:8px 12px;}
+  .field{display:flex;flex-direction:column;gap:2px;}
+  .field.full{grid-column: 1 / -1;}
+  .field label{font-size:11px;font-weight:700;color:var(--ink-soft);}
+  .field input[type=text],.field input[type=email],.field input[type=date],.field input[type=tel],.field select{
+    border:none;border-bottom:1.5px solid var(--line);background:transparent;padding:3px 0;font-family:'Tajawal',sans-serif;font-size:12px;color:var(--ink);outline:none;width:100%;
+  }
+
+  .pill-row, .chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;}
+  .pill-choice, .chip{display:flex;align-items:center;gap:4px;border:1px solid var(--line);padding:3px 8px;border-radius:6px;font-size:11px;cursor:pointer;}
+
+  .check-grid{display:grid;grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));gap:4px 8px;}
+  .check-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink);}
+
+  .photo-row{display:flex;align-items:center;gap:12px;}
+  .avatar{width:55px;height:55px;border-radius:50%;background:#F1EEE4;border:1.5px dashed var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;font-size:10px;color:var(--ink-soft);}
+  .avatar img{width:100%;height:100%;object-fit:cover;}
+  .upload-btn{border:1px solid var(--navy);color:var(--navy);background:#fff;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;}
+
+  .lang-row{display:flex;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line);}
+  .lang-row:last-child{border-bottom:none;}
+  .lang-row .lang-name{font-weight:700;font-size:12px;}
+  .lang-row select{border:1px solid var(--line);border-radius:4px;padding:2px 6px;font-size:11px;}
+
+  /* Sign & Consent */
+  .consent-box{background:var(--navy);color:#fff;border-radius:8px;padding:12px;}
+  .consent-box p{font-size:11px;color:#C8CAE0;margin:0 0 8px;}
+  .sign-row{display:flex;gap:12px;margin-top:8px;border-top:1px solid rgba(255,255,255,.15);padding-top:8px;}
+  .sig-wrap canvas{width:100%;height:60px;background:#fff;border-radius:4px;touch-action:none;border:1px dashed #ccc;}
+
+  /* Admin */
+  .admin-grid{display:grid;grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));gap:8px;}
+  .qr-box{display:flex;align-items:center;gap:12px;margin-top:8px;}
+
+  .action-bar{display:flex;justify-content:center;gap:12px;margin:15px 20px 30px;}
+  .btn-primary{background:linear-gradient(135deg,var(--coral),var(--coral-deep));border:none;color:#fff;padding:10px 24px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;}
+
+  /* =========================================================
+     تنسيقات الطباعة والتصدير لـ PDF (مضمونة بالألوان والمقاس)
+     ========================================================= */
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 8mm 6mm; /* حواشي ممتازة لتفادي الصفحات البيضاء */
+    }
+    body {
+      background: #fff !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .progress-bar-wrap, .action-bar, .upload-btn, .sig-clear, #genQrBtn {
+      display: none !important; /* إخفاء الأزرار غير الضرورية */
+    }
+    .page-wrap {
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .hero {
+      padding: 12px 15px 35px !important;
+    }
+    .hero h1 { font-size: 20px !important; }
+    .id-card { margin: -20px 10px 10px !important; padding: 6px 12px !important; }
+    .section {
+      margin: 0 10px 8px !important;
+      border: 1px solid #ccc !important;
+      break-inside: avoid !important; /* يمنع انقسام الأقسام بين الصفحات */
+    }
+    .section-body { padding: 8px 10px !important; }
+    input, select {
+      border-bottom: 1px solid #999 !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar-wrap">
+  <span class="pct" id="pctLabel">0%</span>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-steps" id="progressSteps"></div>
+</div>
+
+<div class="page-wrap" id="exportPage">
+
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="brand-row">
+        <div class="brand">IKI<span>PAS</span></div>
+        <div class="form-pill">استمارة التسجيل</div>
+      </div>
+      <h1>بطاقة الطالب</h1>
+      <p class="tagline">معلوماتك / فرصك / مستقبلك</p>
+    </div>
+  </div>
+
+  <div class="id-card">
+    <div class="badge">ID</div>
+    <div class="txt">
+      <strong>هذه الاستمارة تُنشئ ملفك الشخصي داخل IKIPAS</strong>
+      <span>عبّئ الأقسام أدناه لتصلك الفرص المناسبة لملفك</span>
+    </div>
+  </div>
+
+  <!-- أ: personal -->
+  <div class="section" data-step="0">
+    <div class="section-head"><div class="letter">أ</div><h2>المعلومات الشخصية</h2></div>
+    <div class="section-body">
+      <div class="photo-row" style="margin-bottom:8px;">
+        <div class="avatar" id="avatarPreview">الصورة</div>
+        <label class="upload-btn">
+          رفع صورة
+          <input type="file" accept="image/*" id="photoInput" style="display:none;">
+        </label>
+      </div>
+      <div class="field-grid track">
+        <div class="field"><label>الاسم العائلي</label><input type="text"></div>
+        <div class="field"><label>الاسم الشخصي</label><input type="text"></div>
+        <div class="field"><label>تاريخ الازدياد</label><input type="date"></div>
+        <div class="field"><label>مدينة الإقامة</label><input type="text"></div>
+        <div class="field"><label>الهاتف / واتساب</label><input type="tel"></div>
+        <div class="field"><label>البريد الإلكتروني</label><input type="email"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ب: university -->
+  <div class="section" data-step="1">
+    <div class="section-head"><div class="letter">ب</div><h2>الوضعية الجامعية</h2></div>
+    <div class="section-body">
+      <div class="field-grid track">
+        <div class="field"><label>المؤسسة</label><input type="text"></div>
+        <div class="field"><label>مدينة الدراسة</label><input type="text"></div>
+        <div class="field"><label>الشعبة / المسلك</label><input type="text"></div>
+        <div class="field"><label>السنة الجامعية</label><input type="text"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ج: opportunities -->
+  <div class="section" data-step="2">
+    <div class="section-head"><div class="letter">ج</div><h2>الفرص المرغوبة</h2></div>
+    <div class="section-body">
+      <div class="check-grid track">
+        <label class="check-item"><input type="checkbox">أخبار المؤسسة</label>
+        <label class="check-item"><input type="checkbox">التداريب</label>
+        <label class="check-item"><input type="checkbox">فرص الشغل</label>
+        <label class="check-item"><input type="checkbox">المنح الدراسية</label>
+        <label class="check-item"><input type="checkbox">التبادل الجامعي</label>
+        <label class="check-item"><input type="checkbox">التكوينات</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- د: languages -->
+  <div class="section" data-step="3">
+    <div class="section-head"><div class="letter">د</div><h2>اللغات</h2></div>
+    <div class="section-body">
+      <div class="lang-row"><span class="lang-name">العربية</span><select><option>ممتاز</option><option>متوسط</option></select></div>
+      <div class="lang-row"><span class="lang-name">الفرنسية</span><select><option>ممتاز</option><option>متوسط</option></select></div>
+      <div class="lang-row"><span class="lang-name">الإنجليزية</span><select><option>ممتاز</option><option>متوسط</option></select></div>
+    </div>
+  </div>
+
+  <!-- هـ: consent -->
+  <div class="section" data-step="4">
+    <div class="section-head"><div class="letter">هـ</div><h2>الموافقة والتوقيع</h2></div>
+    <div class="section-body">
+      <div class="consent-box">
+        <p>أوافق على معالجة بياناتي الشخصية لتدبير تسجيلي فـ IKIPAS.</p>
+        <div class="sign-row">
+          <div class="field" style="flex:1;"><label style="color:#ccc;">التاريخ</label><input type="date" style="color:#fff;"></div>
+          <div class="field" style="flex:1;">
+            <label style="color:#ccc;">التوقيع</label>
+            <div class="sig-wrap">
+              <canvas id="sigPad" width="300" height="60"></canvas>
+            </div>
+            <button type="button" class="sig-clear" id="sigClear" style="color:#FF6B3D;background:none;border:none;cursor:pointer;font-size:10px;">مسح</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN SECTION -->
+  <div class="section admin-section">
+    <div class="section-head"><div class="letter" style="background:var(--navy-soft);">خاص</div><h2>إدارة IKIPAS</h2></div>
+    <div class="section-body">
+      <div class="admin-grid">
+        <div class="field"><label>معرّف الطالب</label><input type="text" id="autoId" readonly></div>
+        <div class="field"><label>تاريخ الانتهاء</label><input type="date" id="expDate" readonly></div>
+      </div>
+      <div class="qr-box">
+        <canvas id="qrCanvas" width="70" height="70"></canvas>
+        <button type="button" id="genQrBtn" style="background:var(--navy);color:#fff;border:none;padding:5px 10px;border-radius:4px;font-size:11px;cursor:pointer;">توليد QR</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="action-bar">
+  <button class="btn-primary" onclick="generatePDF()">طباعة / حفظ كـ PDF ملون</button>
+</div>
+
+<script>
+  // Auto ID & Date
+  const autoIdField = document.getElementById('autoId');
+  const year = new Date().getFullYear();
+  autoIdField.value = `IKI-${year}-${Math.floor(100000 + Math.random()*900000)}`;
+
+  const expField = document.getElementById('expDate');
+  const d = new Date(); d.setFullYear(d.getFullYear()+1);
+  expField.value = d.toISOString().slice(0,10);
+
+  // Photo Preview
+  document.getElementById('photoInput').addEventListener('change', function(e){
+    const file = e.target.files[0];
+    if(file){
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById('avatarPreview').innerHTML = `<img src="${ev.target.result}">`;
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  // Signature Pad
+  const canvas = document.getElementById('sigPad');
+  const ctx = canvas.getContext('2d');
+  ctx.lineWidth = 2; ctx.strokeStyle = '#161A3A';
+  let drawing = false;
+  function getPos(e){
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: clientX - rect.left, y: clientY - rect.top };
+  }
+  canvas.addEventListener('mousedown', (e) => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+  canvas.addEventListener('mousemove', (e) => { if(drawing){ const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); } });
+  window.addEventListener('mouseup', () => drawing = false);
+  document.getElementById('sigClear').addEventListener('click', () => ctx.clearRect(0,0,canvas.width,canvas.height));
+
+  // QR Generator
+  document.getElementById('genQrBtn').addEventListener('click', function(){
+    QRCode.toCanvas(document.getElementById('qrCanvas'), autoIdField.value, {width:70, margin:1});
+  });
+
+  // PDF / Print Trigger
+  function generatePDF(){
+    // فتح نافذة طباعة المتصفح الذكية
+    window.print();
+  }
+</script>
+</body>
+</html>
